@@ -1,0 +1,104 @@
+package com.hadith.services;
+
+import java.util.Set;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import com.hadith.dto.ParameterCategoryRequest;
+import com.hadith.dto.ParameterCategoryResponse;
+import com.hadith.dto.ParameterQueryFilterRequest;
+import com.hadith.models.entities.ParameterCategory;
+import com.hadith.models.repository.ParameterCategoryRepo;
+
+import jakarta.persistence.EntityNotFoundException;
+
+import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class ParameterCategoryService {
+
+    private final ParameterCategoryRepo parameterCategoryRepo;
+
+     private ParameterCategoryResponse toResponse(ParameterCategory parameterCategory) {
+        return new ParameterCategoryResponse(
+                parameterCategory.getId(),
+                parameterCategory.getCode(),
+                parameterCategory.getName(),
+                parameterCategory.getDescription(),
+                parameterCategory.getAllowAdd(),
+                parameterCategory.getInUse(),
+                parameterCategory.getIsActive());
+    }
+
+    private void apply(ParameterCategory parameterCategory, ParameterCategoryRequest parameterCategoryRequest) {
+        parameterCategory.setCode(parameterCategoryRequest.getCode());
+        parameterCategory.setName(parameterCategoryRequest.getName());
+        parameterCategory.setDescription(parameterCategoryRequest.getDescription());
+        parameterCategory.setAllowAdd(
+                parameterCategoryRequest.getAllowAdd() != null ? parameterCategoryRequest.getAllowAdd() : true);
+        parameterCategory.setIsActive(
+                parameterCategoryRequest.getIsActive() != null ? parameterCategoryRequest.getIsActive() : true);
+    }
+
+    @Transactional
+    public ParameterCategoryResponse create(ParameterCategoryRequest parameterCategoryRequest) {
+        if (parameterCategoryRepo.existsByCodeAndIsDeletedFalse(parameterCategoryRequest.getCode())) {
+            throw new IllegalArgumentException("Code sudah digunakan");
+        }
+        ParameterCategory parameterCategory = new ParameterCategory();
+        apply(parameterCategory, parameterCategoryRequest);
+
+        ParameterCategory saved = parameterCategoryRepo.save(parameterCategory);
+
+        return toResponse(saved);
+    }
+
+    public ParameterCategory update(Long id, ParameterCategoryRequest  parameterCategoryRequest){
+        ParameterCategory parameterCategory = findOne(id);
+        if(parameterCategoryRepo.existsByCodeAndIsDeletedFalseAndIdNot(parameterCategoryRequest.getCode(), id)){
+            throw new IllegalArgumentException("Code sudah digunakan");
+        }
+        apply(parameterCategory, parameterCategoryRequest);
+        return parameterCategoryRepo.save(parameterCategory);
+    }
+
+    @Transactional(readOnly = true)
+    public ParameterCategory findOne(Long id) {
+        return parameterCategoryRepo.findByIdAndIsDeletedFalse(id).orElseThrow(() -> new EntityNotFoundException("Kategori tidak ditemukan: " + id));
+    }
+
+    private static final Set<String> SORTABLE = Set.of("name", "code", "createdDate");
+
+    @Transactional(readOnly = true)
+    public Page<ParameterCategoryResponse> findAll(ParameterQueryFilterRequest parameterQueryFilterRequest) {
+        String sortBy = SORTABLE.contains(parameterQueryFilterRequest.getSortBy()) ? parameterQueryFilterRequest.getSortBy() : "name";
+        Sort.Direction direction = Sort.Direction.fromString(parameterQueryFilterRequest.getSortDirection());
+
+        Pageable pageable = PageRequest.of(parameterQueryFilterRequest.getPage(), parameterQueryFilterRequest.getSize(), Sort.by(direction, sortBy));
+
+        String name = parameterQueryFilterRequest.getName() == null ? "" : parameterQueryFilterRequest.getName();
+        return parameterCategoryRepo.findByFilter(name, parameterQueryFilterRequest.getIsActive(), pageable).map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ParameterCategory> findByName(String name, Pageable pageable) {
+        return parameterCategoryRepo.findByNameContainsIgnoreCaseAndIsDeletedFalse(name, pageable);
+    }
+
+    public void removeOne(Long id) {
+        ParameterCategory parameterCategory = findOne(id);
+        if(Boolean.TRUE.equals(parameterCategory.getInUse())) {
+            throw new IllegalStateException("Kategori sedang digunakan, nonaktifkan saja");
+        }
+        parameterCategory.setIsDeleted(true);
+        parameterCategoryRepo.save(parameterCategory);
+    }
+
+
+}

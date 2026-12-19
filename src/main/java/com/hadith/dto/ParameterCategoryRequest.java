@@ -9,6 +9,8 @@ import lombok.Setter;
 @Setter
 public class ParameterCategoryRequest {
     
+    private Long id;
+    
     @NotBlank(message = "Code Wajib Diisi")
     @Size(max = 25, message = "Code maksimal 25 karakter")
     private String code;

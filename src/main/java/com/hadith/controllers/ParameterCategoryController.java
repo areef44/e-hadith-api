@@ -37,4 +37,10 @@ public class ParameterCategoryController {
         return ResponseEntity.ok(parameterCategoryService.findAll(parameterQueryFilterRequest));
     }
 
+    @PostMapping("/update")
+    public ResponseEntity<ApiSuccessResponse<ParameterCategoryResponse>> update(
+        @Valid @RequestBody ParameterCategoryRequest parameterCategoryRequest
+    ){
+        return ResponseEntity.ok(ApiSuccessResponse.ok("success", parameterCategoryService.update(parameterCategoryRequest)));
+    }
 }

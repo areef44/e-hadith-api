@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import com.hadith.exceptions.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +15,7 @@ import com.hadith.dto.ParameterCategoryRequest;
 import com.hadith.dto.ParameterCategoryResponse;
 import com.hadith.dto.ParameterQueryFilterRequest;
 import com.hadith.exceptions.DuplicateResourceException;
+import com.hadith.exceptions.ResourceNotFoundException;
 import com.hadith.models.entities.ParameterCategory;
 import com.hadith.models.repository.ParameterCategoryRepo;
 
@@ -73,18 +75,35 @@ public class ParameterCategoryService {
         return toResponse(saved);
     }
 
-    public ParameterCategory update(Long id, ParameterCategoryRequest  parameterCategoryRequest){
+    @Transactional
+    public ParameterCategoryResponse update(ParameterCategoryRequest  parameterCategoryRequest){
+        if(parameterCategoryRequest.getId() == null){
+            throw new BadRequestException("Id Wajib Diisi");
+        }
+
+        Long id = parameterCategoryRequest.getId();
+
         ParameterCategory parameterCategory = findOne(id);
+
+        List<String> errors = new ArrayList<>();
         if(parameterCategoryRepo.existsByCodeAndIsDeletedFalseAndIdNot(parameterCategoryRequest.getCode(), id)){
-            throw new IllegalArgumentException("Code sudah digunakan");
+            errors.add("Code sudah digunakan");
+        }
+
+        if(parameterCategoryRepo.existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(parameterCategoryRequest.getName(), id)){
+            errors.add("Nama sudah digunakan");
+        }
+
+        if(!errors.isEmpty()){
+            throw new DuplicateResourceException(errors);
         }
         apply(parameterCategory, parameterCategoryRequest);
-        return parameterCategoryRepo.save(parameterCategory);
+        return toResponse(parameterCategoryRepo.save(parameterCategory));
     }
 
     @Transactional(readOnly = true)
     public ParameterCategory findOne(Long id) {
-        return parameterCategoryRepo.findByIdAndIsDeletedFalse(id).orElseThrow(() -> new EntityNotFoundException("Kategori tidak ditemukan: " + id));
+        return parameterCategoryRepo.findByIdAndIsDeletedFalse(id).orElseThrow(() -> new ResourceNotFoundException("Id parameter Kategori tidak ditemukan"));
     }
 
     private static final Set<String> SORTABLE = Set.of("name", "code", "createdDate");

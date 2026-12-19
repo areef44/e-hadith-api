@@ -19,6 +19,8 @@ public interface ParameterCategoryRepo extends JpaRepository<ParameterCategory, 
 
     boolean existsByCodeAndIsDeletedFalseAndIdNot(String code, Long id);
 
+    boolean existsByNameIgnoreCaseAndIsDeletedFalseAndIdNot(String name, Long id);
+
     Optional<ParameterCategory> findByIdAndIsDeletedFalse(Long Id);
     
     List<ParameterCategory> findByIsDeletedFalse();

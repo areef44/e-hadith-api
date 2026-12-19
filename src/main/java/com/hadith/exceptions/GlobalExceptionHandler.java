@@ -16,18 +16,32 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
-        public ResponseEntity<ApiErrorResponse> handleValidation(
+    public ResponseEntity<ApiErrorResponse> handleValidation(
             MethodArgumentNotValidException ex, HttpServletRequest request) {
-                List<String> messages = ex.getBindingResult().getFieldErrors().stream().map(FieldError::getDefaultMessage).distinct().toList();
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiErrorResponse(false, messages, request.getRequestURI(), Instant.now()));
-            }
-    
+        List<String> messages = ex.getBindingResult().getFieldErrors().stream().map(FieldError::getDefaultMessage)
+                .distinct().toList();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ApiErrorResponse(false, messages, request.getRequestURI(), Instant.now()));
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ApiErrorResponse> handleBadRequest(
+            BadRequestException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ApiErrorResponse(false, List.of(ex.getMessage()), request.getRequestURI(), Instant.now()));
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErrorResponse(false, List.of(ex.getMessage()), request.getRequestURI(), Instant.now()));
+    }
+
     @ExceptionHandler(DuplicateResourceException.class)
-        public ResponseEntity<ApiErrorResponse> handleDuplicate(
-            DuplicateResourceException ex, HttpServletRequest request){
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErrorResponse(false, ex.getErrors(), request.getRequestURI(), Instant.now()));
-            }
-    
+    public ResponseEntity<ApiErrorResponse> handleDuplicate(
+            DuplicateResourceException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ApiErrorResponse(false, ex.getErrors(), request.getRequestURI(), Instant.now()));
+    }
 }

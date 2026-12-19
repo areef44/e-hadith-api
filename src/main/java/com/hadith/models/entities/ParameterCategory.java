@@ -27,7 +27,7 @@ public class ParameterCategory extends BaseEntity<String> implements Serializabl
     @Column(length=25, nullable = false, unique = true)
     private String code;
 
-    @Column(length=100, nullable=false, unique = true)
+    @Column(length=100, nullable=false)
     private String name;
 
     @Column(length=255)

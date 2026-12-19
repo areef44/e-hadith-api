@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.hadith.dto.ApiSuccessResponse;
 import com.hadith.dto.ParameterCategoryRequest;
 import com.hadith.dto.ParameterCategoryResponse;
 import com.hadith.dto.ParameterQueryFilterRequest;
@@ -23,8 +24,9 @@ public class ParameterCategoryController {
     private final ParameterCategoryService parameterCategoryService;
 
     @PostMapping("/create")
-    public ResponseEntity<ParameterCategoryResponse> create(@Valid @RequestBody ParameterCategoryRequest parameterCategoryRequest){
-        return ResponseEntity.status(HttpStatus.CREATED).body(parameterCategoryService.create(parameterCategoryRequest));
+    public ResponseEntity<ApiSuccessResponse<ParameterCategoryResponse>> create(@Valid @RequestBody ParameterCategoryRequest parameterCategoryRequest){
+        ParameterCategoryResponse result = parameterCategoryService.create(parameterCategoryRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiSuccessResponse.ok("success", result));
     }
 
     @PostMapping("/list")
@@ -33,5 +35,6 @@ public class ParameterCategoryController {
             parameterQueryFilterRequest = new ParameterQueryFilterRequest();
         }
         return ResponseEntity.ok(parameterCategoryService.findAll(parameterQueryFilterRequest));
-    } 
+    }
+
 }

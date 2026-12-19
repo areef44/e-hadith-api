@@ -1,5 +1,7 @@
 package com.hadith.services;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import org.springframework.data.domain.Page;
@@ -49,9 +51,20 @@ public class ParameterCategoryService {
 
     @Transactional
     public ParameterCategoryResponse create(ParameterCategoryRequest parameterCategoryRequest) {
+
+        List<String> errors = new ArrayList();
+        
         if (parameterCategoryRepo.existsByCodeAndIsDeletedFalse(parameterCategoryRequest.getCode())) {
-            throw new DuplicateResourceException("Code sudah digunakan");
+            errors.add("Code sudah digunakan");
         }
+        if(parameterCategoryRepo.existsByNameAndIsDeletedFalse(parameterCategoryRequest.getName())){
+            errors.add("Nama sudah digunakan");
+        }
+
+        if(!errors.isEmpty()) {
+            throw new DuplicateResourceException(errors);
+        }
+
         ParameterCategory parameterCategory = new ParameterCategory();
         apply(parameterCategory, parameterCategoryRequest);
 

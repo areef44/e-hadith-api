@@ -15,6 +15,8 @@ import com.hadith.models.entities.ParameterCategory;
 public interface ParameterCategoryRepo extends JpaRepository<ParameterCategory, Long> {
     boolean existsByCodeAndIsDeletedFalse(String code);
 
+    boolean existsByNameAndIsDeletedFalse(String name);
+
     boolean existsByCodeAndIsDeletedFalseAndIdNot(String code, Long id);
 
     Optional<ParameterCategory> findByIdAndIsDeletedFalse(Long Id);

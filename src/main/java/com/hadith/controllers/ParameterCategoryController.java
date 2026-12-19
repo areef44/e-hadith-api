@@ -49,4 +49,10 @@ public class ParameterCategoryController {
     public ResponseEntity<ApiSuccessResponse<ParameterCategoryResponse>> detail(@Valid @RequestBody IdRequest idRequest){
         return ResponseEntity.ok(ApiSuccessResponse.ok("success", parameterCategoryService.detail(idRequest.getId())));
     }
+
+    @PostMapping("/delete")
+    public ResponseEntity<ApiSuccessResponse<Void>> delete(@Valid @RequestBody IdRequest idRequest){
+        parameterCategoryService.delete(idRequest.getId());
+        return ResponseEntity.ok(ApiSuccessResponse.ok("success"));
+    }
 }

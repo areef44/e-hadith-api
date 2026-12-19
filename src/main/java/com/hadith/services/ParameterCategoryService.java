@@ -19,8 +19,6 @@ import com.hadith.exceptions.ResourceNotFoundException;
 import com.hadith.models.entities.ParameterCategory;
 import com.hadith.models.repository.ParameterCategoryRepo;
 
-import jakarta.persistence.EntityNotFoundException;
-
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -129,7 +127,8 @@ public class ParameterCategoryService {
         return toResponse(findOne(id));
     }
 
-    public void removeOne(Long id) {
+    @Transactional
+    public void delete(Long id) {
         ParameterCategory parameterCategory = findOne(id);
         if(Boolean.TRUE.equals(parameterCategory.getInUse())) {
             throw new IllegalStateException("Kategori sedang digunakan, nonaktifkan saja");
@@ -137,6 +136,5 @@ public class ParameterCategoryService {
         parameterCategory.setIsDeleted(true);
         parameterCategoryRepo.save(parameterCategory);
     }
-
 
 }

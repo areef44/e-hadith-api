@@ -1,0 +1,27 @@
+package com.hadith.exceptions;
+
+import java.time.Instant;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.hadith.dto.ApiErrorResponse;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<ApiErrorResponse> handleValidation(
+            MethodArgumentNotValidException ex, HttpServletRequest request) {
+                List<String> messages = ex.getBindingResult().getFieldErrors().stream().map(FieldError::getDefaultMessage).distinct().toList();
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiErrorResponse(false, messages, request.getRequestURI(), Instant.now()));
+            }
+   
+}

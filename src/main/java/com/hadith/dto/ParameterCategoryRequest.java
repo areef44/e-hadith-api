@@ -1,7 +1,6 @@
 package com.hadith.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +18,8 @@ public class ParameterCategoryRequest {
     private String name;
 
 
-    @NotEmpty(message = "Description Wajib Diisi")
+    @NotBlank(message = "Description Wajib Diisi")
+    @Size(max = 255, message = "Description maksimal 255 karakter")
     private String description;
 
     private Boolean allowAdd = true;

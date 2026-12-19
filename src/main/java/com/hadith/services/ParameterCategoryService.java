@@ -124,6 +124,11 @@ public class ParameterCategoryService {
         return parameterCategoryRepo.findByNameContainsIgnoreCaseAndIsDeletedFalse(name, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public ParameterCategoryResponse detail(Long id){
+        return toResponse(findOne(id));
+    }
+
     public void removeOne(Long id) {
         ParameterCategory parameterCategory = findOne(id);
         if(Boolean.TRUE.equals(parameterCategory.getInUse())) {

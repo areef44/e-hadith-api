@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.hadith.dto.ApiSuccessResponse;
+import com.hadith.dto.IdRequest;
 import com.hadith.dto.ParameterCategoryRequest;
 import com.hadith.dto.ParameterCategoryResponse;
 import com.hadith.dto.ParameterQueryFilterRequest;
@@ -42,5 +43,10 @@ public class ParameterCategoryController {
         @Valid @RequestBody ParameterCategoryRequest parameterCategoryRequest
     ){
         return ResponseEntity.ok(ApiSuccessResponse.ok("success", parameterCategoryService.update(parameterCategoryRequest)));
+    }
+
+    @PostMapping("/detail")
+    public ResponseEntity<ApiSuccessResponse<ParameterCategoryResponse>> detail(@Valid @RequestBody IdRequest idRequest){
+        return ResponseEntity.ok(ApiSuccessResponse.ok("success", parameterCategoryService.detail(idRequest.getId())));
     }
 }

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.hadith.dto.ParameterCategoryRequest;
 import com.hadith.dto.ParameterCategoryResponse;
 import com.hadith.dto.ParameterQueryFilterRequest;
+import com.hadith.exceptions.DuplicateResourceException;
 import com.hadith.models.entities.ParameterCategory;
 import com.hadith.models.repository.ParameterCategoryRepo;
 
@@ -49,7 +50,7 @@ public class ParameterCategoryService {
     @Transactional
     public ParameterCategoryResponse create(ParameterCategoryRequest parameterCategoryRequest) {
         if (parameterCategoryRepo.existsByCodeAndIsDeletedFalse(parameterCategoryRequest.getCode())) {
-            throw new IllegalArgumentException("Code sudah digunakan");
+            throw new DuplicateResourceException("Code sudah digunakan");
         }
         ParameterCategory parameterCategory = new ParameterCategory();
         apply(parameterCategory, parameterCategoryRequest);

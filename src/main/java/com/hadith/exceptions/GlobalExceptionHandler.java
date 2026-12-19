@@ -23,5 +23,11 @@ public class GlobalExceptionHandler {
                 List<String> messages = ex.getBindingResult().getFieldErrors().stream().map(FieldError::getDefaultMessage).distinct().toList();
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiErrorResponse(false, messages, request.getRequestURI(), Instant.now()));
             }
-   
+    
+    @ExceptionHandler(DuplicateResourceException.class)
+        public ResponseEntity<ApiErrorResponse> handleDuplicate(
+            DuplicateResourceException ex, HttpServletRequest request){
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErrorResponse(false, List.of(ex.getMessage()), request.getRequestURI(), Instant.now()));
+            }
+    
 }

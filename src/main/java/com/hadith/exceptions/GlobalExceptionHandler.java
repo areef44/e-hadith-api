@@ -14,6 +14,9 @@ import com.hadith.dto.ApiErrorResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -44,4 +47,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ApiErrorResponse(false, ex.getErrors(), request.getRequestURI(), Instant.now()));
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleGeneric(
+        Exception ex, HttpServletRequest request) {
+                log.error("Unhandled exception di {}", request.getRequestURI(), ex);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiErrorResponse(false, List.of("Terjadi kesalahan pada server"), request.getRequestURI(), Instant.now()));
+        }
 }

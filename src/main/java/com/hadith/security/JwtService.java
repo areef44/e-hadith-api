@@ -1,4 +1,4 @@
-package com.hadith.services.security;
+package com.hadith.security;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;

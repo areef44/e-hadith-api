@@ -1,4 +1,4 @@
-package com.hadith.services.security;
+package com.hadith.security;
 
 import java.io.IOException;
 import java.util.List;

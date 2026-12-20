@@ -18,7 +18,7 @@ import com.hadith.models.entities.RefreshToken;
 import com.hadith.models.repository.RefreshTokenRepo;
 import com.hadith.security.JwtService;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RefreshTokenService {
@@ -37,7 +37,7 @@ public class RefreshTokenService {
         }
     }
 
-    public RefreshTokenService(RefreshTokenRepo repo, JwtService jwtService, @Value("${app.refresh.ttl-days;14}") long ttlDays){
+    public RefreshTokenService(RefreshTokenRepo repo, JwtService jwtService, @Value("${app.refresh.ttl-days:14}") long ttlDays){
         this.repo = repo;
         this.jwtService = jwtService;
         this.ttl = Duration.ofDays(ttlDays);
@@ -57,6 +57,7 @@ public class RefreshTokenService {
         return raw;
     }
 
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public AuthResponse refresh(String raw) {
         RefreshToken t = repo.findByTokenHash(hash(raw))
         .orElseThrow(() -> new UnauthorizedException("Refresh token tidak valid"));

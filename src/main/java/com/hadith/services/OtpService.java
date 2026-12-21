@@ -43,7 +43,7 @@ public class OtpService {
 
         repo.invalidateActive(user.getId(), purpose, now);
 
-        String code = String.format("%06", random.nextInt(1_000_000));
+        String code = String.format("%06d", random.nextInt(1_000_000));
         OtpCode otp = new OtpCode();
         otp.setUser(user);
         otp.setPurpose(purpose);

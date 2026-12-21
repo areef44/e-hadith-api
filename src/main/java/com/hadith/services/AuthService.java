@@ -1,30 +1,37 @@
 package com.hadith.services;
 
+import com.hadith.security.MailService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.hadith.dto.authentication.AuthResponse;
 import com.hadith.dto.authentication.LoginRequest;
 import com.hadith.dto.authentication.RegisterRequest;
+import com.hadith.dto.authentication.ResendOtpRequest;
+import com.hadith.dto.authentication.VerifyEmailRequest;
+import com.hadith.exceptions.BadRequestException;
 import com.hadith.exceptions.DuplicateResourceException;
 import com.hadith.exceptions.UnauthorizedException;
 import com.hadith.models.entities.AppUser;
 import com.hadith.models.enums.AuthProvider;
+import com.hadith.models.enums.OtpPurpose;
 import com.hadith.models.enums.Role;
 import com.hadith.models.repository.AppUserRepo;
 import com.hadith.security.JwtService;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
     
+    private final MailService mailService;
     private final AppUserRepo userRepo;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final OtpService otpService;
 
     @Transactional
     public void register(RegisterRequest request){
@@ -38,7 +45,31 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setAuthProvider(AuthProvider.LOCAL);
         user.setRole(Role.USER);
-        userRepo.save(user);
+        user.setEmailVerified(false);
+        AppUser saved = userRepo.save(user);
+
+        String code = otpService.issue(saved, OtpPurpose.EMAIL_VERIFY);
+        mailService.sendOtp(saved.getEmail(), code);
+    }
+
+    @Transactional(noRollbackFor = BadRequestException.class)
+    public void verifyEmail(VerifyEmailRequest request) {
+        String email = request.getEmail().trim().toLowerCase();
+        AppUser user = userRepo.findByEmail(email).orElseThrow(() -> new BadRequestException("Kode OTP tidak valid atau kedaluwarsa"));
+        if(user.isEmailVerified()){
+            throw new BadRequestException("Email sudah terverifikasi");
+        }
+        otpService.verify(user, OtpPurpose.EMAIL_VERIFY, request.getCode());
+        user.setEmailVerified(true);
+    }
+
+    @Transactional
+    public void resendOtp(ResendOtpRequest request){
+        String email = request.getEmail().trim().toLowerCase();
+        userRepo.findByEmail(email).filter(u -> !u.isEmailVerified() && u.getAuthProvider() == AuthProvider.LOCAL).ifPresent(u -> {
+            String code = otpService.issue(u, OtpPurpose.EMAIL_VERIFY);
+            mailService.sendOtp(u.getEmail(), code);
+        });
     }
 
     @Transactional
@@ -49,6 +80,11 @@ public class AuthService {
         if(user == null || user.getPassword() == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new UnauthorizedException("Email atau Password salah");
         }
+
+        if(!user.isEmailVerified()){
+            throw new UnauthorizedException("Email belum diverifikasi");
+        }
+
         if(!user.isEnabled()) {
             throw new UnauthorizedException("Akun dinonaktifkan");
         }

@@ -12,6 +12,8 @@ import com.hadith.dto.authentication.AuthResponse;
 import com.hadith.dto.authentication.LoginRequest;
 import com.hadith.dto.authentication.RefreshRequest;
 import com.hadith.dto.authentication.RegisterRequest;
+import com.hadith.dto.authentication.ResendOtpRequest;
+import com.hadith.dto.authentication.VerifyEmailRequest;
 import com.hadith.services.AuthService;
 import com.hadith.services.RefreshTokenService;
 
@@ -44,6 +46,18 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<ApiSuccessResponse<Void>> logout(@Valid @RequestBody RefreshRequest request){
         refreshTokenService.logout(request.getRefreshToken());
+        return ResponseEntity.ok(ApiSuccessResponse.ok("success"));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<ApiSuccessResponse<Void>> verifyEmail(@Valid @RequestBody VerifyEmailRequest request){
+        authService.verifyEmail(request);
+        return ResponseEntity.ok(ApiSuccessResponse.ok("success"));
+    }
+
+    @PostMapping("/resend-otp")
+    public ResponseEntity<ApiSuccessResponse<Void>> resendOtp(@Valid @RequestBody ResendOtpRequest request){
+        authService.resendOtp(request);
         return ResponseEntity.ok(ApiSuccessResponse.ok("success"));
     }
 }

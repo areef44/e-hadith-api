@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.hadith.dto.ApiSuccessResponse;
 import com.hadith.dto.authentication.AuthResponse;
 import com.hadith.dto.authentication.LoginRequest;
+import com.hadith.dto.authentication.MfaVerifyRequest;
 import com.hadith.dto.authentication.RefreshRequest;
 import com.hadith.dto.authentication.RegisterRequest;
 import com.hadith.dto.authentication.ResendOtpRequest;
@@ -59,5 +60,10 @@ public class AuthController {
     public ResponseEntity<ApiSuccessResponse<Void>> resendOtp(@Valid @RequestBody ResendOtpRequest request){
         authService.resendOtp(request);
         return ResponseEntity.ok(ApiSuccessResponse.ok("success"));
+    }
+
+    @PostMapping("/2fa/verify")
+    public ResponseEntity<ApiSuccessResponse<AuthResponse>> verifyMfa(@Valid @RequestBody MfaVerifyRequest request){
+        return ResponseEntity.ok(ApiSuccessResponse.ok("success", authService.verifyMfa(request)));
     }
 }

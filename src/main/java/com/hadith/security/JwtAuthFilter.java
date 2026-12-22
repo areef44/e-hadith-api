@@ -28,8 +28,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if(header != null && header.startsWith("Bearer ")){
             try {
                 Claims claims = jwtService.parse(header.substring(7));
-                var auth = new UsernamePasswordAuthenticationToken(claims.getSubject(), null, List.of(new SimpleGrantedAuthority("ROLE_" +claims.get("role", String.class))));
-                SecurityContextHolder.getContext().setAuthentication(auth);
+                if(claims.get("purpose") == null) {
+                    var auth = new UsernamePasswordAuthenticationToken(claims.getSubject(), null, List.of(new SimpleGrantedAuthority("ROLE_" +claims.get("role", String.class))));
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                }
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
             }

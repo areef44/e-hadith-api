@@ -6,11 +6,13 @@ import org.springframework.stereotype.Service;
 
 import com.hadith.dto.authentication.AuthResponse;
 import com.hadith.dto.authentication.LoginRequest;
+import com.hadith.dto.authentication.MfaVerifyRequest;
 import com.hadith.dto.authentication.RegisterRequest;
 import com.hadith.dto.authentication.ResendOtpRequest;
 import com.hadith.dto.authentication.VerifyEmailRequest;
 import com.hadith.exceptions.BadRequestException;
 import com.hadith.exceptions.DuplicateResourceException;
+import com.hadith.exceptions.TooManyRequestException;
 import com.hadith.exceptions.UnauthorizedException;
 import com.hadith.models.entities.AppUser;
 import com.hadith.models.enums.AuthProvider;
@@ -26,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuthService {
     
+    private final TwoFactorService twoFactorService;
     private final MailService mailService;
     private final AppUserRepo userRepo;
     private final PasswordEncoder passwordEncoder;
@@ -72,6 +75,21 @@ public class AuthService {
         });
     }
 
+    private AuthResponse issueTokens(AppUser user){
+        return new AuthResponse(jwtService.generate(user), refreshTokenService.issue(user), "Bearer", jwtService.accessTtlSeconds());
+    }
+
+    @Transactional(noRollbackFor = { BadRequestException.class, TooManyRequestException.class})
+    public AuthResponse verifyMfa(MfaVerifyRequest request){
+        Long userId = jwtService.parseMfaToken(request.getMfaToken());
+        AppUser user = userRepo.findById(userId).orElseThrow(() -> new UnauthorizedException("Sesi login tidak valid atau kedaluwarsa"));
+        if(!user.isEnabled() || !user.isTotpEnabled()){
+            throw new UnauthorizedException("Sesi login tidak valid atau kedaluwarsa");
+        }
+        twoFactorService.assertValid(user, request.getCode());
+        return issueTokens(user);
+    }
+
     @Transactional
     public AuthResponse login(LoginRequest request){
         String email = request.getEmail().trim().toLowerCase();
@@ -88,6 +106,9 @@ public class AuthService {
         if(!user.isEnabled()) {
             throw new UnauthorizedException("Akun dinonaktifkan");
         }
-        return new AuthResponse(jwtService.generate(user), refreshTokenService.issue(user), "Bearer", jwtService.accessTtlSeconds());
+        if(user.isTotpEnabled()){
+            return AuthResponse.mfa(jwtService.generateMfaToken(user));
+        }
+        return issueTokens(user);
     }   
 }

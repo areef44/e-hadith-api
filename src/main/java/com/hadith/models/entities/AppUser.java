@@ -54,4 +54,17 @@ public class AppUser {
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
+
+    @Column(length = 255)
+    private String totpSecretEncrypted;
+
+    @Column(columnDefinition = "boolean not null default false")
+    private boolean totpEnabled = false;
+
+    private Long totpLastUsedStep;
+
+    @Column(columnDefinition = "integer not null default 0")
+    private int totpFailedAttempts = 0;
+
+    private Instant totpLockedUntil;
 }

@@ -60,6 +60,13 @@ public class GlobalExceptionHandler {
                                 List.of(ex.getMessage()), request.getRequestURI(), Instant.now()));
         }
 
+        @ExceptionHandler(TooManyRequestException.class)
+        public ResponseEntity<ApiErrorResponse> handleTooMany(
+                TooManyRequestException ex, HttpServletRequest request
+        ){
+                return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(new ApiErrorResponse(false, List.of(ex.getMessage()), request.getRequestURI(), Instant.now()));
+        }
+
         @ExceptionHandler(Exception.class)
         public ResponseEntity<ApiErrorResponse> handleGeneric(
                         Exception ex, HttpServletRequest request) {
